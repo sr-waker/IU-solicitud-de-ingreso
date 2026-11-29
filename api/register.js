@@ -36,23 +36,23 @@ module.exports = async (req, res) => {
     try {
       parsed = JSON.parse(body || '{}');
     } catch (e) {
-      return res.status(400).json({ ok: false, error: 'Cuerpo inválido' });
+      return res.status(400).send(JSON.stringify({ ok: false, error: 'Cuerpo invalido' }));
     }
 
     const username = typeof parsed.username === 'string' ? parsed.username.trim() : '';
     const password = typeof parsed.password === 'string' ? parsed.password : '';
 
     if (!username || !password) {
-      return res.status(400).json({ ok: false, error: 'Faltan usuario o contraseña' });
+      return res.status(400).send(JSON.stringify({ ok: false, error: 'Faltan usuario o contraseña' }));
     }
     if (password.length < 8) {
-      return res.status(400).json({ ok: false, error: 'La contraseña debe tener al menos 8 caracteres.' });
+      return res.status(400).send(JSON.stringify({ ok: false, error: 'La contraseña debe tener al menos 8 caracteres.' }));
     }
 
     const users = loadUsers();
 
     if (users[username]) {
-      return res.status(409).json({ ok: false, error: 'El usuario ya existe' });
+      return res.status(409).send(JSON.stringify({ ok: false, error: 'El usuario ya existe' }));
     }
 
     const hasAdmin = Object.values(users).some(user => getUserRole(user) === 'admin');
@@ -60,17 +60,17 @@ module.exports = async (req, res) => {
     if (hasAdmin) {
       const auth = authenticate(req);
       if (!auth) {
-        return res.status(401).json({ ok: false, error: 'Ingresá con la cuenta administradora para crear lectores.' });
+        return res.status(401).send(JSON.stringify({ ok: false, error: 'Ingresá con la cuenta administradora para crear lectores.' }));
       }
       if (auth.role !== 'admin') {
-        return res.status(403).json({ ok: false, error: 'Solo la cuenta administradora puede crear lectores.' });
+        return res.status(403).send(JSON.stringify({ ok: false, error: 'Solo la cuenta administradora puede crear lectores.' }));
       }
       role = 'viewer';
     }
 
     const runtimeUsers = loadRuntimeUsers();
     if (runtimeUsers[username]) {
-      return res.status(409).json({ ok: false, error: 'El usuario ya existe' });
+      return res.status(409).send(JSON.stringify({ ok: false, error: 'El usuario ya existe' }));
     }
     runtimeUsers[username] = createUserRecord(password, role);
 
@@ -78,12 +78,12 @@ module.exports = async (req, res) => {
       saveStoredUsers(runtimeUsers);
     } catch (e) {
       console.error('No se pudo guardar la cuenta:', e);
-      return res.status(500).json({ ok: false, error: 'No se pudo guardar la cuenta' });
+      return res.status(500).send(JSON.stringify({ ok: false, error: 'No se pudo guardar la cuenta' }));
     }
 
-    return res.status(201).json({ ok: true, username, role });
+    return res.status(201).send(JSON.stringify({ ok: true, username, role }));
   } catch (err) {
     console.error('Error en register:', err);
-    return res.status(500).json({ ok: false, error: 'Error interno del servidor' });
+    return res.status(500).send(JSON.stringify({ ok: false, error: 'Error interno del servidor' }));
   }
 };

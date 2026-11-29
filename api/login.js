@@ -39,7 +39,7 @@ function generateToken() {
 function readBody(req) {
   return new Promise((resolve, reject) => {
     let body = '';
-    req.on('data', chunk => { body += chunk; });
+    req.on('data', chunk => { body += chunk.toString('utf8'); });
     req.on('end', () => resolve(body));
     req.on('error', reject);
   });
@@ -54,7 +54,7 @@ module.exports = async (req, res) => {
   }
 
   if (req.method !== 'POST') {
-    return res.status(405).json({ ok: false, error: 'Método no permitido' });
+    return res.status(405).json({ ok: false, error: 'Metodo no permitido' });
   }
 
   try {
@@ -63,12 +63,13 @@ module.exports = async (req, res) => {
     try {
       parsed = JSON.parse(body || '{}');
     } catch (e) {
-      return res.status(400).json({ ok: false, error: 'Cuerpo inválido' });
+      return res.status(400).send(JSON.stringify({ ok: false, error: 'Cuerpo invalido' }));
     }
-    const { username, password } = parsed;
+    const username = typeof parsed.username === 'string' ? parsed.username.trim() : '';
+    const password = typeof parsed.password === 'string' ? parsed.password : '';
 
     if (!username || !password) {
-      return res.status(400).json({ ok: false, error: 'Faltan usuario o contraseña' });
+      return res.status(400).send(JSON.stringify({ ok: false, error: 'Faltan usuario o contraseña' }));
     }
 
     const loadedUsers = loadUsers();
@@ -78,7 +79,7 @@ module.exports = async (req, res) => {
     const user = loadedUsers[username];
     const role = getUserRole(user);
     if (!user || !role || !verifyPassword(user, password)) {
-      return res.status(401).json({ ok: false, error: 'Usuario o contraseña incorrectos' });
+      return res.status(401).send(JSON.stringify({ ok: false, error: 'Usuario o contraseña incorrectos' }));
     }
 
     // Verificar sesión
@@ -92,15 +93,15 @@ module.exports = async (req, res) => {
 
     fs.writeFileSync(SESSIONS_FILE, JSON.stringify(loadedSessions, null, 2));
 
-    return res.status(200).json({
+    return res.status(200).send(JSON.stringify({
       ok: true,
       token: token,
       username: username,
       role,
       fecha: new Date().toISOString(),
-    });
+    }));
   } catch (err) {
     console.error('Error en login:', err);
-    return res.status(500).json({ ok: false, error: 'Error interno del servidor' });
+    return res.status(500).send(JSON.stringify({ ok: false, error: 'Error interno del servidor' }));
   }
 };

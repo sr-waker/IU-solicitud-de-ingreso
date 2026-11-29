@@ -5,3 +5,5 @@ data/users.json
 data/users.local.json
 data/sessions.json
 data/profiles/
+.vercel
+.env*
