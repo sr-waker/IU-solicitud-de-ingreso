@@ -20,9 +20,12 @@ function loadSessions() {
     try { return JSON.parse(Buffer.from(process.env.OSCEARA_SESSIONS, 'base64').toString('utf-8')); }
     catch (e) { /* fallar al siguiente método */ }
   }
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
+
+  // En Vercel, no podemos crear directorios. Usar tmpdir o memoria.
+  const os = require('os');
+  const DATA_DIR = os.tmpdir();
+  const SESSIONS_FILE = path.join(DATA_DIR, 'osceara_sessions.json');
+
   if (fs.existsSync(SESSIONS_FILE)) {
     try { return JSON.parse(fs.readFileSync(SESSIONS_FILE, 'utf-8')); }
     catch (e) { return {}; }
