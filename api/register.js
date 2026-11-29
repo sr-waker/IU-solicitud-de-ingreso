@@ -1,30 +1,9 @@
 /**
  * API: POST /api/register
- * Crea una nueva cuenta de usuario.
- * Solo se debe usar una vez para configurar la primera cuenta.
+ * Crea la primera cuenta administradora o una cuenta lectora desde una sesión admin.
  */
-const fs = require('fs');
-const path = require('path');
-
-const DATA_DIR = path.join(__dirname, '..', 'data');
-const USERS_FILE = path.join(DATA_DIR, 'users.json');
-
-function loadUsers() {
-  if (process.env.OSCEARA_USERS) {
-    try { return JSON.parse(Buffer.from(process.env.OSCEARA_USERS, 'base64').toString('utf-8')); }
-    catch (e) { /* fallar al siguiente método */ }
-  }
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
-  if (fs.existsSync(USERS_FILE)) {
-    try { return JSON.parse(fs.readFileSync(USERS_FILE, 'utf-8')); }
-    catch (e) { return {}; }
-  }
-  const users = {};
-  fs.writeFileSync(USERS_FILE, JSON.stringify(users, null, 2));
-  return users;
-}
+const { authenticate } = require('../lib/auth');
+const { loadUsers, loadRuntimeUsers, saveStoredUsers, getUserRole, createUserRecord } = require('../lib/users');
 
 module.exports = (req, res) => {
   if (req.method === 'OPTIONS') {
@@ -40,15 +19,19 @@ module.exports = (req, res) => {
 
   let body;
   try {
-    body = JSON.parse(req.body || '{}');
+    body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
   } catch (e) {
     return res.status(400).json({ ok: false, error: 'Cuerpo inválido' });
   }
 
-  const { username, password } = body;
+  const username = typeof body.username === 'string' ? body.username.trim() : '';
+  const password = typeof body.password === 'string' ? body.password : '';
 
   if (!username || !password) {
     return res.status(400).json({ ok: false, error: 'Faltan usuario o contraseña' });
+  }
+  if (password.length < 8) {
+    return res.status(400).json({ ok: false, error: 'La contraseña debe tener al menos 8 caracteres.' });
   }
 
   const users = loadUsers();
@@ -57,14 +40,31 @@ module.exports = (req, res) => {
     return res.status(409).json({ ok: false, error: 'El usuario ya existe' });
   }
 
-  users[username] = { password, createdAt: new Date().toISOString() };
-
-  // Guardar en archivo local (siempre, para persistir)
-  try {
-    fs.writeFileSync(USERS_FILE, JSON.stringify(users, null, 2));
-  } catch (e) {
-    return res.status(500).json({ ok: false, error: 'No se pudo guardar el usuario' });
+  const hasAdmin = Object.values(users).some(user => getUserRole(user) === 'admin');
+  let role = 'admin';
+  if (hasAdmin) {
+    const auth = authenticate(req);
+    if (!auth) {
+      return res.status(401).json({ ok: false, error: 'Ingresá con la cuenta administradora para crear lectores.' });
+    }
+    if (auth.role !== 'admin') {
+      return res.status(403).json({ ok: false, error: 'Solo la cuenta administradora puede crear lectores.' });
+    }
+    role = 'viewer';
   }
 
-  return res.status(201).json({ ok: true, message: 'Usuario creado correctamente' });
+  const runtimeUsers = loadRuntimeUsers();
+  if (runtimeUsers[username]) {
+    return res.status(409).json({ ok: false, error: 'El usuario ya existe' });
+  }
+  runtimeUsers[username] = createUserRecord(password, role);
+
+  try {
+    saveStoredUsers(runtimeUsers);
+  } catch (e) {
+    console.error('No se pudo guardar la cuenta:', e);
+    return res.status(500).json({ ok: false, error: 'No se pudo guardar la cuenta' });
+  }
+
+  return res.status(201).json({ ok: true, username, role });
 };

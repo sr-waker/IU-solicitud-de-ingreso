@@ -1,37 +1,15 @@
 /**
  * API: POST /api/login
  * Verifica usuario y contraseña, devuelve token de sesión.
- * Solo acepta credenciales compartidas.
+ * Acepta la cuenta administradora y las cuentas lectoras configuradas.
  */
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { loadUsers, getUserRole, verifyPassword } = require('../lib/users');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
-const USERS_FILE = path.join(DATA_DIR, 'users.json');
 const SESSIONS_FILE = path.join(DATA_DIR, 'sessions.json');
-
-// Múltiples estrategias de almacenamiento (en orden de prioridad):
-// 1. Variable de entorno (Vercel env vars) - persistente
-// 2. Archivo local - para desarrollo sin Vercel
-function loadUsers() {
-  // Primero intentar desde variable de entorno
-  if (process.env.OSCEARA_USERS) {
-    try { return JSON.parse(Buffer.from(process.env.OSCEARA_USERS, 'base64').toString('utf-8')); }
-    catch (e) { /* fallar al siguiente método */ }
-  }
-  // Si no existe, crear un archivo local
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
-  if (fs.existsSync(USERS_FILE)) {
-    try { return JSON.parse(fs.readFileSync(USERS_FILE, 'utf-8')); }
-    catch (e) { return {}; }
-  }
-  const users = {};
-  fs.writeFileSync(USERS_FILE, JSON.stringify(users, null, 2));
-  return users;
-}
 
 function loadSessions() {
   if (process.env.OSCEARA_SESSIONS) {
@@ -68,7 +46,7 @@ module.exports = (req, res) => {
 
   let body;
   try {
-    body = JSON.parse(req.body || '{}');
+    body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
   } catch (e) {
     return res.status(400).json({ ok: false, error: 'Cuerpo inválido' });
   }
@@ -84,7 +62,8 @@ module.exports = (req, res) => {
 
   // Verificar usuario
   const user = loadedUsers[username];
-  if (!user || user.password !== password) {
+  const role = getUserRole(user);
+  if (!user || !role || !verifyPassword(user, password)) {
     return res.status(401).json({ ok: false, error: 'Usuario o contraseña incorrectos' });
   }
 
@@ -92,6 +71,7 @@ module.exports = (req, res) => {
   const token = generateToken();
   loadedSessions[token] = {
     userId: username,
+    role,
     createdAt: new Date().toISOString(),
     lastActivity: new Date().toISOString(),
   };
@@ -102,6 +82,7 @@ module.exports = (req, res) => {
     ok: true,
     token: token,
     username: username,
+    role,
     fecha: new Date().toISOString(),
   });
 };

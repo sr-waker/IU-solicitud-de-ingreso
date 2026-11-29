@@ -781,3 +781,94 @@ body {
   display: flex;
   justify-content: flex-end;
 }
+
+.profile-details-section {
+  margin-bottom: 16px;
+}
+
+.profile-details-section h4 {
+  margin: 0 0 8px;
+  color: #0F4C81;
+}
+
+.profile-details-grid {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) 2fr;
+  gap: 6px 12px;
+  margin: 0;
+}
+
+.profile-details-grid dt {
+  font-weight: 600;
+}
+
+.profile-details-grid dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.reader-modal-content {
+  max-width: 520px;
+}
+
+.reader-form-body > p:first-child {
+  margin: 0 0 18px;
+}
+
+.reader-error {
+  color: #B91C1C;
+  font-size: 14px;
+  margin: 0;
+}
+
+.reader-error[hidden] {
+  display: none;
+}
+
+.demo-mode .meta-bar,
+.demo-mode .progress-row,
+.demo-mode .stepper,
+.demo-mode .content,
+.demo-mode .footer,
+.demo-mode .drop-zone {
+  display: none !important;
+}
+
+.viewer-mode .meta-bar,
+.viewer-mode .progress-row,
+.viewer-mode .stepper,
+.viewer-mode .content,
+.viewer-mode .footer,
+.viewer-mode .drop-zone {
+  display: none !important;
+}
+
+.demo-mode .profiles-list,
+.viewer-mode .profiles-list {
+  position: static;
+  width: min(1100px, 100%);
+  height: auto;
+  min-height: calc(100vh - 90px);
+  margin: 0 auto;
+  background: #F8FAFC;
+}
+
+.demo-mode .profiles-table-container,
+.viewer-mode .profiles-table-container {
+  max-height: none;
+}
+
+.demo-mode-notice {
+  margin: 0 auto 12px;
+  width: min(1100px, 100%);
+  color: #92400E;
+  font-weight: 600;
+}
+
+#read-only-notice[hidden] {
+  display: none;
+}
+
+.demo-mode #preview-modal {
+  background: rgba(15, 76, 129, 0.75);
+}

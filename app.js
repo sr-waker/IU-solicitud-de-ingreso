@@ -6,6 +6,10 @@
 
 // ============ ESTADO DE LA APP ============
 const state = {
+  sessionToken: localStorage.getItem('session_token'),
+  username: localStorage.getItem('username'),
+  userRole: localStorage.getItem('user_role'),
+  demoMode: new URLSearchParams(window.location.search).get('mode') === 'demo',
   currentStep: 1,
   profiles: [],
   familiares: [],
@@ -22,7 +26,7 @@ const state = {
 // ============ AUTH CHECK ============
 async function checkAuth() {
   if (!state.sessionToken) {
-    // Sin sesión: modo lectura. No redirige a login.
+    window.location.href = 'login.html';
     return false;
   }
   // Verificar que el token sea válido
@@ -33,12 +37,29 @@ async function checkAuth() {
     if (resp.status === 401) {
       localStorage.removeItem('session_token');
       localStorage.removeItem('username');
+      localStorage.removeItem('user_role');
       state.sessionToken = null;
       state.username = null;
+      state.userRole = null;
       window.location.href = 'login.html';
       return false;
     }
+    if (!resp.ok) {
+      console.error('Error verificando la sesión:', resp.status);
+      return false;
+    }
+    const data = await resp.json();
+    if (data.role !== 'admin' && data.role !== 'viewer') {
+      localStorage.removeItem('session_token');
+      localStorage.removeItem('username');
+      localStorage.removeItem('user_role');
+      window.location.href = 'login.html';
+      return false;
+    }
+    state.userRole = data.role;
+    localStorage.setItem('user_role', data.role);
   } catch (e) {
+    console.error('No se pudo verificar la sesión:', e);
     return false;
   }
   return true;
@@ -47,37 +68,40 @@ async function checkAuth() {
 // ============ INICIALIZACIÓN ============
 document.addEventListener('DOMContentLoaded', async () => {
   console.log('[DEBUG] DOMContentLoaded - Initialize');
-  const authOk = await checkAuth();
-  const isAdmin = authOk; // true = crear/editar/borrar, false = solo lectura
+  if (state.demoMode) {
+    document.body.classList.add('demo-mode');
+    document.querySelector('.header-user-name').textContent = 'Modo demostración';
+    document.querySelector('.header-user-role').textContent = 'Solo lectura · datos ficticios';
+    const notice = document.getElementById('read-only-notice');
+    notice.textContent = 'Modo demostración: estos perfiles son ficticios y solo se pueden consultar.';
+    notice.hidden = false;
+    document.getElementById('profiles-list').style.display = 'flex';
+    await fetchProfiles();
+    return;
+  }
 
-  // Mostrar/ocultar botones de administración
+  const authOk = await checkAuth();
+  if (!authOk) return;
+
   const adminBar = document.getElementById('admin-buttons-bar');
   if (adminBar) {
-    adminBar.style.display = isAdmin ? 'flex' : 'none';
+    adminBar.style.display = 'flex';
   }
 
-  // Si no hay sesión, solo mostrar la lista de perfiles
-  const hasProfiles = await fetchProfiles();
-  showReadOnlyBadge(!isAdmin);
-
-  if (isAdmin) {
-    loadState();
-    console.log('[DEBUG] State after loadState:', state);
-    initStepper();
-    initForms();
-    initFamilyTable();
-    initSigilCanvas();
-    initDateFields();
-    initMetadata();
-    bindEvents();
-    loadLastDraft();
-    console.log('[DEBUG] App initialized, currentStep:', state.currentStep);
+  if (state.userRole === 'viewer') {
+    document.body.classList.add('viewer-mode');
+    document.querySelector('.header-user-name').textContent = state.username || 'Empleado';
+    document.querySelector('.header-user-role').textContent = 'Consulta de perfiles · solo lectura';
+    const notice = document.getElementById('read-only-notice');
+    notice.textContent = 'Modo consulta: podés ver las fichas completas, pero no crear, editar ni borrar perfiles.';
+    notice.hidden = false;
+    document.getElementById('profiles-list').style.display = 'flex';
+    await fetchProfiles();
+    return;
   }
-});
 
+  await fetchProfiles();
 
-document.addEventListener('DOMContentLoaded', () => {
-  console.log('[DEBUG] DOMContentLoaded - Initialize');
   loadState();
   console.log('[DEBUG] State after loadState:', state);
   initStepper();
@@ -904,8 +928,6 @@ function generatePDF() {
 // ============ EXPORT / IMPORT JSON (Compartir entre 4 usuarios) ============
 document.getElementById('btn-exportar').addEventListener('click', exportProfile);
 document.getElementById('btn-importar').addEventListener('click', importProfile);
-document.getElementById('btn-nuevo-perfil').addEventListener('click', nuevoPerfil);
-
 // Carpeta de perfiles local: PERFILES
 const PERFILES_DIR = 'PERFILES';
 
@@ -1145,41 +1167,74 @@ function showDropZoneMessage(msg) {
 // ============ PREVIEW DEL JSON ============
 function openPreview(data) {
   const previewContent = document.getElementById('preview-content');
-  const nombre = data.titular?.apellidoNombre || 'Sin nombre';
-  const fecha = data.fecha || '—';
-  const tipoTramite = data.tipoTramite || '—';
-  
-  // Renderizar una vista amigable del JSON
-  const html = `
-    <div style="font-family: 'Segoe UI', monospace; font-size: 13px; line-height: 1.6; max-height: 400px; overflow-y: auto;">
-      <div style="display: grid; grid-template-columns: 150px 1fr; gap: 8px; align-items: start;">
-        <div><strong>N° Ficha:</strong></div>
-        <div style="background:#F1F5F9; padding:6px 10px; border-radius:4px;">${data.fichaNumber || '—'}</div>
-        <div><strong>Fecha:</strong></div>
-        <div style="background:#F1F5F9; padding:6px 10px; border-radius:4px;">${fecha}</div>
-        <div><strong>Tipo de trámite:</strong></div>
-        <div style="background:#F1F5F9; padding:6px 10px; border-radius:4px;">${tipoTramite}</div>
-      </div>
-      <div style="margin-top:12px;">
-        <strong style="color:#0F4C81;">Titular:</strong><br>
-        <span style="background:#F1F5F9; padding:6px 10px; border-radius:4px;">${data.titular?.apellidoNombre || '—'}</span><br>
-        <span style="color:#666; font-size:12px; margin-left:20px;">DNI: ${data.titular?.nroDocumento || '—'} • Sexo: ${data.titular?.sexo || '—'} • Fecha nac.: ${data.titular?.fechaNacimiento || '—'}</span>
-      </div>
-      <div style="margin-top:12px;">
-        <strong style="color:#0F4C81;">Laboral:</strong><br>
-        <span style="background:#F1F5F9; padding:6px 10px; border-radius:4px;">${data.laboral?.lugarTrabajo || '—'} • CUIT: ${data.laboral?.cuit || '—'}</span>
-      </div>
-      <div style="margin-top:12px;">
-        <strong style="color:#0F4C81;">Familiares:</strong><br>
-        <span style="background:#F1F5F9; padding:6px 10px; border-radius:4px;">${data.familiares?.length || 0} personas</span>
-      </div>
-      <div style="margin-top:12px; font-size:11px; color:#999;">
-        <p>Ajuste la vista para ver el JSON crudo completo.</p>
-        <p>Ver <code>data</code> para toda la estructura.</p>
-      </div>
-    </div>
-  `;
-  previewContent.innerHTML = html;
+  previewContent.replaceChildren();
+
+  const addSection = (title, fields) => {
+    const section = document.createElement('section');
+    section.className = 'profile-details-section';
+    const heading = document.createElement('h4');
+    heading.textContent = title;
+    section.appendChild(heading);
+
+    const grid = document.createElement('dl');
+    grid.className = 'profile-details-grid';
+    fields.forEach(([label, value]) => {
+      const term = document.createElement('dt');
+      term.textContent = label;
+      const detail = document.createElement('dd');
+      detail.textContent = value == null || value === '' ? '—' : String(value);
+      grid.append(term, detail);
+    });
+    section.appendChild(grid);
+    previewContent.appendChild(section);
+  };
+
+  const addressFields = (address, prefix = '') => [
+    [`${prefix}Calle`, address?.calle],
+    [`${prefix}Altura`, address?.altura],
+    [`${prefix}Piso`, address?.piso],
+    [`${prefix}Entre calles`, address?.entreCalles],
+    [`${prefix}Código postal`, address?.cp],
+    [`${prefix}Localidad`, address?.localidad],
+    [`${prefix}Partido`, address?.partido],
+    [`${prefix}Provincia`, address?.provincia],
+  ];
+
+  addSection('Datos de la ficha', [
+    ['N° de ficha', data.fichaNumber],
+    ['Fecha', data.fecha],
+    ['Tipo de trámite', data.tipoTramite],
+  ]);
+  addSection('Datos personales', [
+    ['Apellido y nombre', data.titular?.apellidoNombre],
+    ['Tipo de documento', data.titular?.tipoDocumento],
+    ['N° de documento', data.titular?.nroDocumento],
+    ['Sexo', data.titular?.sexo],
+    ['Fecha de nacimiento', data.titular?.fechaNacimiento],
+    ['Estado civil', data.titular?.estadoCivil],
+    ['Nacionalidad', data.titular?.nacionalidad],
+    ['Teléfono 1', data.titular?.tel1],
+    ['Teléfono 2', data.titular?.tel2],
+    ...addressFields(data.titular?.domicilio),
+  ]);
+  addSection('Datos laborales', [
+    ['Lugar de trabajo', data.laboral?.lugarTrabajo],
+    ['CUIT', data.laboral?.cuit],
+    ['Teléfono laboral', data.laboral?.telTrabajo],
+    ...addressFields(data.laboral?.domicilioLaboral, 'Domicilio laboral · '),
+  ]);
+
+  (data.familiares || []).forEach((familiar, index) => {
+    addSection(`Familiar ${index + 1}`, [
+      ['Parentesco', familiar.parentesco],
+      ['Apellido y nombre', familiar.apellidoNombre],
+      ['Fecha de nacimiento', familiar.fechaNacimiento],
+      ['CUIL', familiar.cuil],
+      ['CODEM / constancia', familiar.codem],
+    ]);
+  });
+  addSection('Observaciones', [['Aclaración', data.aclaracion]]);
+  addSection('Firma', [['Estado', data.firma ? 'Firma de demostración adjunta' : 'No adjunta']]);
   document.getElementById('preview-modal').style.display = 'flex';
 }
 
@@ -1195,16 +1250,27 @@ window.closePreview = closePreview;
 // ============ LISTA DE PERFILES ============
 async function fetchProfiles() {
   try {
-    const resp = await fetch('/api/profiles');
+    const resp = await fetch(state.demoMode ? '/api/profiles?mode=demo' : '/api/profiles', {
+      headers: state.demoMode ? {} : { 'Authorization': `Bearer ${state.sessionToken}` }
+    });
     const data = await resp.json();
+    if (resp.status === 401) {
+      localStorage.removeItem('session_token');
+      localStorage.removeItem('username');
+      localStorage.removeItem('user_role');
+      window.location.href = 'login.html';
+      return false;
+    }
     if (data.ok) {
       state.profiles = data.profiles || [];
       renderProfilesList();
       return true;
     }
+    document.getElementById('profiles-tbody').innerHTML = '<tr><td colspan="4" style="text-align:center; color:#B91C1C;">No se pudo cargar la lista de demostración.</td></tr>';
     return false;
   } catch (e) {
     console.error('Error fetching profiles:', e);
+    document.getElementById('profiles-tbody').innerHTML = '<tr><td colspan="4" style="text-align:center; color:#B91C1C;">No se pudo conectar para cargar los perfiles.</td></tr>';
     return false;
   }
 }
@@ -1223,22 +1289,22 @@ function renderProfilesList() {
   
   tbody.innerHTML = state.profiles.map(p => {
     const titular = p.titular?.apellidoNombre || 'Sin nombre';
-    const fecha = p.fecha || p.fichaNumber || '—';
-    const editBtn = `
-      <button class="btn btn-sm btn-outline" onclick="openEditModal(${JSON.stringify(p).replace(/"/g, '&quot;')})">✏️ Editar</button>
-    `;
-    const deleteBtn = `
-      <button class="btn btn-sm btn-danger" onclick="deleteProfile('${p.id || p.fichaNumber}')">🗑️ Borrar</button>
-    `;
+    const fecha = p.fecha ? new Date(p.fecha).toLocaleDateString('es-AR') : '—';
+    const profileId = JSON.stringify(p.id || p.fichaNumber).replace(/"/g, '&quot;');
+    const actions = state.demoMode || state.userRole === 'viewer'
+      ? `<button class="btn btn-sm btn-outline" onclick="viewProfile(${profileId})">👁️ Ver ficha completa</button>`
+      : `
+          <button class="btn btn-sm btn-outline" onclick="viewProfile(${profileId})">👁️ Ver</button>
+          <button class="btn btn-sm btn-outline" onclick="openEditModal(${JSON.stringify(p).replace(/"/g, '&quot;')})">✏️ Editar</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteProfile(${profileId})">🗑️ Borrar</button>
+        `;
     return `
       <tr>
         <td><strong>${p.fichaNumber || '—'}</strong></td>
-        <td>${new Date(p.fecha || '').toLocaleDateString('es-AR') || '—'}</td>
+        <td>${fecha}</td>
         <td>${titular}</td>
         <td class="actions">
-          <button class="btn btn-sm btn-outline" onclick="viewProfile('${p.id || p.fichaNumber}')">👁️ Ver</button>
-          ${editBtn}
-          ${deleteBtn}
+          ${actions}
         </td>
       </tr>
     `;
@@ -1246,6 +1312,10 @@ function renderProfilesList() {
 }
 
 function closeProfilesList() {
+  if (state.demoMode || state.userRole === 'viewer') {
+    window.location.href = 'login.html';
+    return;
+  }
   document.getElementById('profiles-list').style.display = 'none';
 }
 
@@ -1255,13 +1325,20 @@ function openProfilesList() {
 }
 
 function viewProfile(id) {
-  // Cerrar la lista y abrir preview del JSON
-  closeProfilesList();
-  // Aquí se podría cargar el perfil específico para ver
-  alert(`Ver perfil ${id}`);
+  const profile = state.profiles.find(item => (item.id || item.fichaNumber) === id);
+  if (!profile) {
+    alert('No se encontró el perfil solicitado.');
+    return;
+  }
+  openPreview(profile);
 }
 
 function deleteProfile(id) {
+  if (state.userRole !== 'admin') {
+    alert('Tu cuenta solo permite consultar perfiles.');
+    return;
+  }
+
   if (!confirm(`¿Borrar el perfil ${id}?`)) return;
   
   const token = state.sessionToken;
@@ -1282,33 +1359,76 @@ function deleteProfile(id) {
   });
 }
 
-// ============ MOSTRAR/BLOQUEAR BOTONES DE ADMIN ============
-function showReadOnlyBadge(isReadOnly) {
-  const bar = document.getElementById('admin-buttons-bar');
-  if (!bar) return;
-  if (isReadOnly) {
-    bar.style.display = 'none';
-    const div = document.createElement('div');
-    div.className = 'badge-readonly';
-    div.innerHTML = '<span style="color:#00A896; font-weight:600; font-size:12px;">✅ Lectura permitida — Sin sesión podés ver perfiles. Con sesión podés crear, editar y eliminar.</span>';
-    bar.appendChild(div);
-  } else {
-    bar.style.display = 'flex';
-    bar.querySelector('.badge-readonly')?.remove();
+function openReaderModal() {
+  if (state.userRole !== 'admin') {
+    alert('Solo la cuenta administradora puede crear lectores.');
+    return;
   }
+  document.getElementById('reader-error').hidden = true;
+  document.getElementById('reader-modal').style.display = 'flex';
+}
+
+function closeReaderModal() {
+  document.getElementById('reader-modal').style.display = 'none';
 }
 
 // Botón para abrir la lista
 document.getElementById('btn-listar-perfiles').addEventListener('click', openProfilesList);
+document.getElementById('btn-manage-readers').addEventListener('click', openReaderModal);
+document.getElementById('reader-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const readerError = document.getElementById('reader-error');
+  const submitButton = document.getElementById('reader-submit');
+  readerError.hidden = true;
+
+  if (state.userRole !== 'admin') {
+    readerError.textContent = 'Solo la cuenta administradora puede crear lectores.';
+    readerError.hidden = false;
+    return;
+  }
+
+  submitButton.disabled = true;
+  submitButton.textContent = 'Creando...';
+  try {
+    const response = await fetch('/api/register', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${state.sessionToken}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        username: document.getElementById('reader-username').value,
+        password: document.getElementById('reader-password').value
+      })
+    });
+    const data = await response.json();
+    if (!response.ok || !data.ok) {
+      readerError.textContent = data.error || 'No se pudo crear la cuenta lectora.';
+      readerError.hidden = false;
+      return;
+    }
+
+    alert(`Cuenta lectora "${data.username}" creada.`);
+    document.getElementById('reader-form').reset();
+    closeReaderModal();
+  } catch (error) {
+    console.error('Error creando cuenta lectora:', error);
+    readerError.textContent = 'No se pudo conectar para crear la cuenta.';
+    readerError.hidden = false;
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = 'Crear lector';
+  }
+});
 document.getElementById('btn-nuevo-perfil').addEventListener('click', () => {
   // Verificar que haya sesión
-  if (state.sessionToken) {
+  if (state.sessionToken && state.userRole === 'admin') {
     // Cerrar la lista si está abierta
     closeProfilesList();
     // Continuar con el nuevo perfil (la lógica está en app.js original)
     // Acá se puede reutilizar la función existente de app.js
   } else {
-    window.location.href = 'login.html';
+    alert('Tu cuenta solo permite consultar perfiles.');
   }
 });
 

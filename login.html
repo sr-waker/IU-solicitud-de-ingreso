@@ -114,12 +114,28 @@
       font-size: 12px;
       color: #999;
     }
+    .demo-link {
+      display: block;
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px;
+      border: 2px solid #0F4C81;
+      border-radius: 4px;
+      color: #0F4C81;
+      font-size: 15px;
+      font-weight: bold;
+      text-align: center;
+      text-decoration: none;
+    }
+    .demo-link:hover {
+      background: #EFF6FF;
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <h1>OSCEARA</h1>
-    <p class="subtitle">Acceso a la aplicación de perfiles</p>
+    <p class="subtitle">Ingresá con la cuenta de administración o de consulta</p>
 
     <div class="error" id="error"></div>
 
@@ -138,8 +154,10 @@
       <button type="submit" id="login-btn">Ingresar</button>
     </form>
 
+    <a class="demo-link" href="index.html?mode=demo">Entrar sin login · solo demostración</a>
+
     <div class="register-link">
-      ¿No tenés cuenta? <a href="#" onclick="openRegister()">Registrarme</a>
+      Para consultar los perfiles, solicitá las credenciales de solo lectura al administrador.
     </div>
   </div>
 
@@ -147,10 +165,6 @@
     function togglePassword() {
       const p = document.getElementById('password');
       p.type = p.type === 'password' ? 'text' : 'password';
-    }
-
-    function openRegister() {
-      window.location.href = 'register.html';
     }
 
     document.getElementById('login-form').addEventListener('submit', async (e) => {
@@ -175,6 +189,7 @@
         if (data.ok) {
           localStorage.setItem('session_token', data.token);
           localStorage.setItem('username', data.username);
+          localStorage.setItem('user_role', data.role);
           window.location.href = 'index.html';
         } else {
           error.textContent = data.error;
