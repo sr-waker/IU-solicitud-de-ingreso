@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OSCEARA — Crear Perfil de Cliente</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ============ ENCABEZADO INSTITUCIONAL ============ -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo">
+      <svg viewBox="0 0 64 64" width="48" height="48">
+        <rect width="64" height="64" rx="8" fill="#0F4C81"/>
+        <text x="32" y="42" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="800" fill="white">OS</text>
+        <text x="32" y="54" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="600" fill="#D0E4FF">CEARA</text>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-title">Obra Social de la Cámara de Empresarios<br>de Agencias de Remises de Argentina</div>
+      <div class="logo-rnos">RNOS: 0-0280-8</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="header-user">
+      <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor"><path fill-rule="evenodd" d="M10 1a4 4 0 00-4 4v3.5a4.5 4.5 0 009 0V5a4 4 0 00-4-4z m0 12a3 3 0 01-3-3h6a3 3 0 01-3 3z" clip-rule="evenodd"/></svg>
+      <div>
+        <div class="header-user-name">Empleado OSCEARA</div>
+        <div class="header-user-role">Iniciando nuevo perfil</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ BARRA METADATOS ============ -->
+<div class="meta-bar">
+  <div class="meta-item">
+    <span class="meta-label">Prestador</span>
+    <span class="meta-value">OSCEARA</span>
+  </div>
+  <div class="meta-item">
+    <span class="meta-label">N° de Ficha</span>
+    <span class="meta-value" id="ficha-number">—</span>
+  </div>
+  <div class="meta-item">
+    <span class="meta-label">Fecha de carga</span>
+    <span class="meta-value" id="fecha-carga">—</span>
+  </div>
+  <div class="meta-item meta-item-grey">
+    <span class="meta-label">Sistema</span>
+    <span class="meta-value">v1.0 — Local</span>
+  </div>
+</div>
+
+<!-- ============ BARRA DE PROGRESO ============ -->
+<div class="progress-row">
+  <div class="progress-fill" id="progress-fill"></div>
+</div>
+
+<!-- ============ STEPPER ============ -->
+<div class="stepper">
+  <div class="step" data-step="1">
+    <div class="step-num">1</div>
+    <div class="step-label">Tipo de Trámite</div>
+  </div>
+  <div class="step" data-step="2">
+    <div class="step-num">2</div>
+    <div class="step-label">Datos Personales</div>
+  </div>
+  <div class="step" data-step="3">
+    <div class="step-num">3</div>
+    <div class="step-label">Datos Laborales</div>
+  </div>
+  <div class="step" data-step="4">
+    <div class="step-num">4</div>
+    <div class="step-label">Grupo Familiar</div>
+  </div>
+</div>
+
+<!-- ============ CONTENIDO ============ -->
+<main class="content">
+
+  <!-- ====== PASO 1: TIPO DE TRÁMITE ====== -->
+  <section class="step-content active" id="step1">
+    <div class="card">
+      <div class="card-header">
+        <h3>1 · Tipo de Trámite</h3>
+        <p class="card-subtitle">Seleccione la categoría correspondiente al cliente</p>
+      </div>
+      <div class="radio-group">
+        <label class="radio-card">
+          <input type="radio" name="tipo-tramite" value="Titular" required>
+          <div class="radio-card-body">
+            <span class="radio-card-title">Titular</span>
+            <span class="radio-card-desc">Persona natural que solicita el seguro en su propio nombre.</span>
+          </div>
+        </label>
+        <label class="radio-card">
+          <input type="radio" name="tipo-tramite" value="Incorporación" required>
+          <div class="radio-card-body">
+            <span class="radio-card-title">Incorporación</span>
+            <span class="radio-card-desc">Persona que se incorpora a un plan de seguro existente.</span>
+          </div>
+        </label>
+        <label class="radio-card">
+          <input type="radio" name="tipo-tramite" value="Plan Monotributo" required>
+          <div class="radio-card-body">
+            <span class="radio-card-title">Plan Monotributo</span>
+            <span class="radio-card-desc">Persona incorporada a un plan monotributo OSCEARA.</span>
+          </div>
+        </label>
+      </div>
+      <div class="step-nav">
+        <button class="btn btn-outline" data-action="previous">← Volver</button>
+        <button class="btn btn-primary" data-action="next">Siguiente →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== PASO 2: DATOS PERSONALES Y DOMICILIO ====== -->
+  <section class="step-content" id="step2">
+    <div class="card">
+      <div class="card-header">
+        <h3>2 · Datos Personales y Domicilio Real</h3>
+        <p class="card-subtitle">Datos del titular del perfil</p>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="apellido-nombre">Apellido y Nombre *</label>
+          <input type="text" id="apellido-nombre" placeholder="Apellido, Nombre">
+        </div>
+        <div class="form-group">
+          <label for="tipo-documento">Tipo de Documento *</label>
+          <select id="tipo-documento">
+            <option value="DNI">DNI</option>
+            <option value="LC">LC</option>
+            <option value="LE">LE</option>
+            <option value="Pasaporte">Pasaporte</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="nro-documento">N° de Documento *</label>
+          <input type="text" id="nro-documento" placeholder="Número de documento">
+        </div>
+        <div class="form-group">
+          <label for="sexo">Sexo *</label>
+          <select id="sexo">
+            <option value="F">Femenino</option>
+            <option value="M">Masculino</option>
+            <option value="X">No binario / Otra</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="fecha-nacimiento">Fecha de Nacimiento *</label>
+          <input type="date" id="fecha-nacimiento">
+        </div>
+        <div class="form-group">
+          <label for="edad">Edad</label>
+          <input type="text" id="edad" readonly placeholder="Edad calculada">
+        </div>
+        <div class="form-group">
+          <label for="estado-civil">Estado Civil *</label>
+          <select id="estado-civil">
+            <option value="Soltero">Soltero / Soltera</option>
+            <option value="Casado">Casado / Viuda</option>
+            <option value="Union-libre">Unión libre</option>
+            <option value="Divorciado">Divorciado / Divorciada</option>
+            <option value="Separado">Separado / Separada</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="nacionalidad">Nacionalidad</label>
+          <input type="text" id="nacionalidad" placeholder="Pais de nacimiento">
+        </div>
+        <div class="form-group">
+          <label for="tel1">Teléfono 1 (WhatsApp)</label>
+          <input type="tel" id="tel1" placeholder="(221) 123-4567">
+        </div>
+        <div class="form-group">
+          <label for="tel2">Teléfono 2 (Alternativo)</label>
+          <input type="tel" id="tel2" placeholder="Opcional">
+        </div>
+        <div class="form-group">
+          <label for="domicilio-calle">Calle *</label>
+          <input type="text" id="domicilio-calle" placeholder="Calle">
+        </div>
+        <div class="form-group">
+          <label for="domicilio-altura">Altura / N° *</label>
+          <input type="text" id="domicilio-altura" placeholder="N° de calle">
+        </div>
+        <div class="form-group">
+          <label for="domicilio-piso">Piso / Depto</label>
+          <input type="text" id="domicilio-piso" placeholder="Piso / Depto">
+        </div>
+        <div class="form-group">
+          <label for="domicilio-entre">Entre calles</label>
+          <input type="text" id="domicilio-entre" placeholder="Opcional">
+        </div>
+        <div class="form-group">
+          <label for="domicilio-cp">Código Postal *</label>
+          <input type="text" id="domicilio-cp" placeholder="C.P.">
+        </div>
+        <div class="form-group">
+          <label for="domicilio-localidad">Localidad *</label>
+          <input type="text" id="domicilio-localidad" placeholder="Localidad">
+        </div>
+        <div class="form-group">
+          <label for="domicilio-partido">Partido</label>
+          <input type="text" id="domicilio-partido" placeholder="Partido">
+        </div>
+        <div class="form-group">
+          <label for="domicilio-provincia">Provincia *</label>
+          <input type="text" id="domicilio-provincia" placeholder="Provincia">
+        </div>
+      </div>
+      <div class="step-nav">
+        <button class="btn btn-outline" data-action="previous">← Volver</button>
+        <button class="btn btn-primary" data-action="next">Siguiente →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== PASO 3: DATOS LABORALES ====== -->
+  <section class="step-content" id="step3">
+    <div class="card">
+      <div class="card-header">
+        <h3>3 · Datos Laborales</h3>
+        <p class="card-subtitle">Datos de la empresa o agencia del cliente</p>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="lugar-trabajo">Lugar de Trabajo (Razón social) *</label>
+          <input type="text" id="lugar-trabajo" placeholder="Razón social de la empresa o agencia">
+        </div>
+        <div class="form-group">
+          <label for="cuit">CUIT * <span class="hint">(máscara XX-XXXXXXXX-X)</span></label>
+          <input type="text" id="cuit" placeholder="XX-XXXXXXXX-X" maxlength="11">
+        </div>
+        <div class="form-group">
+          <label for="tel-trabajo">Teléfono Laboral</label>
+          <input type="tel" id="tel-trabajo" placeholder="(221) 123-4567">
+        </div>
+        <div class="form-group">
+          <label for="domicilio-laboral-calle">Domicilio Laboral — Calle</label>
+          <input type="text" id="domicilio-laboral-calle" placeholder="Calle">
+        </div>
+        <div class="form-group">
+          <label for="domicilio-laboral-altura">Domicilio Laboral — N°</label>
+          <input type="text" id="domicilio-laboral-altura" placeholder="N°">
+        </div>
+        <div class="form-group">
+          <label for="domicilio-laboral-localidad">Domicilio Laboral — Localidad</label>
+          <input type="text" id="domicilio-laboral-localidad" placeholder="Localidad">
+        </div>
+        <div class="form-group">
+          <label for="domicilio-laboral-cp">Domicilio Laboral — C.P.</label>
+          <input type="text" id="domicilio-laboral-cp" placeholder="C.P.">
+        </div>
+        <div class="form-group">
+          <label for="domicilio-laboral-partido">Domicilio Laboral — Partido</label>
+          <input type="text" id="domicilio-laboral-partido" placeholder="Partido">
+        </div>
+        <div class="form-group">
+          <label for="domicilio-laboral-provincia">Domicilio Laboral — Provincia</label>
+          <input type="text" id="domicilio-laboral-provincia" placeholder="Provincia">
+        </div>
+      </div>
+      <div class="form-group checkbox-group">
+        <label class="checkbox-label">
+          <input type="checkbox" id="copiar-domicilio">
+          <span>Copiar domicilio real (si trabaja desde su casa / monotributista)</span>
+        </label>
+      </div>
+      <div class="step-nav">
+        <button class="btn btn-outline" data-action="previous">← Volver</button>
+        <button class="btn btn-primary" data-action="next">Siguiente →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== PASO 4: GRUPO FAMILIAR ====== -->
+  <section class="step-content" id="step4">
+    <div class="card">
+      <div class="card-header">
+        <h3>4 · Grupo Familiar a Cargo</h3>
+        <p class="card-subtitle">Personas que dependen del titular para el seguro</p>
+      </div>
+
+      <div class="alert-box">
+        <div class="alert-icon">⚠️</div>
+        <div>
+          <strong class="alert-title">Atención</strong>
+          <p class="alert-text">No se incorporarán los familiares que no cuenten con el número de CUIL y/o CODEM de ANSES correspondiente.</p>
+        </div>
+      </div>
+
+      <div id="familiares-list">
+        <!-- Rows added dynamically -->
+      </div>
+      <div class="add-familiar">
+        <button class="btn btn-accent" id="btn-agregar-familiar">+ Agregar Familiar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3>Datos de la Solicitud</h3>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="fecha-solicitud">Fecha de Solicitud *</label>
+          <input type="date" id="fecha-solicitud">
+        </div>
+        <div class="form-group">
+          <label for="firma-canvas">Firma Digital</label>
+          <canvas id="firma-canvas" class="signature-canvas"></canvas>
+          <p class="canvas-hint">Haga clic y arrastre para firmar</p>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="aclaracion">Aclaración</label>
+        <textarea id="aclaracion" rows="3" placeholder="Aclaraciones adicionales sobre el trámite..."></textarea>
+      </div>
+    </div>
+
+    <div class="step-nav">
+      <button class="btn btn-outline" data-action="previous">← Volver</button>
+      <button class="btn btn-outline" id="btn-guardar-borrador">Guardar Borrador</button>
+      <button class="btn btn-primary" id="btn-generar-pdf">Generar PDF Oficial</button>
+      <button class="btn btn-accent" id="btn-enviar">Enviar Solicitud</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ PIE DE PÁGINA ============ -->
+<footer class="footer">
+  <p>OSCEARA · Obra Social de la Cámara de Empresarios de Agencias de Remises de Argentina · RNOS: 0-0280-8</p>
+  <p class="footer-note">Este sistema es de uso exclusivo de empleados de OSCEARA. Los datos se almacenan localmente y los perfiles se comparten mediante archivos JSON entre los operadores autorizados.</p>
+  <div id="admin-buttons-bar" style="display:none; margin-top:8px; display:flex; gap:8px; justify-content:center;">
+    <button class="btn btn-outline" id="btn-nuevo-perfil" style="padding:6px 14px; font-size:12px;">✏️ Nuevo Perfil</button>
+    <button class="btn btn-outline" id="btn-listar-perfiles" style="padding:6px 14px; font-size:12px;">📋 Lista de Perfiles</button>
+    <button class="btn btn-outline" id="btn-exportar" style="padding:6px 14px; font-size:12px;">📤 Exportar Perfil (JSON)</button>
+    <button class="btn btn-outline" id="btn-importar" style="padding:6px 14px; font-size:12px;">📥 Importar Perfil (JSON)</button>
+  </div>
+</footer>
+
+<!-- ============ DROP ZONE PARA ARRASTYSOLTAR JSON ============ -->
+<div id="drop-zone" class="drop-zone">
+  <p>💡 Arrastrá un archivo .json aquí u "Importar"</p>
+</div>
+
+<!-- ============ LISTA DE PERFILES ============ -->
+<div id="profiles-list" class="profiles-list" style="display:none;">
+  <div class="profiles-header">
+    <h2>📋 Lista de Perfiles</h2>
+    <span class="profiles-count"></span>
+  </div>
+  <div class="profiles-table-container">
+    <table class="profiles-table">
+      <thead>
+        <tr>
+          <th>N° Ficha</th>
+          <th>Fecha</th>
+          <th>Titular</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="profiles-tbody">
+        <tr><td colspan="4" style="text-align:center; color:#999;">Cargando perfiles...</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="profiles-footer">
+    <button class="btn btn-outline" onclick="closeProfilesList()">Cerrar</button>
+  </div>
+</div>
+
+<!-- ============ MODAL PREVIEW JSON ============ -->
+<div id="preview-modal" class="modal" style="display:none;">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>📋 Vista previa del perfil</h3>
+      <span class="close-btn" onclick="closePreview()">&times;</span>
+    </div>
+    <div class="modal-body">
+      <div id="preview-content">
+        <!-- El JSON se renderiza aquí -->
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closePreview()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
