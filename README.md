@@ -120,3 +120,4 @@ git push -u origin main
 - En Vercel, el almacenamiento es **ephemeral** (se borra entre deploys)
 - Para persistencia real, conectar `data/` a un servicio externo (Firebase, Supabase, etc.)
 - La app es 100% offline en modo local (offline-first)
+v2
