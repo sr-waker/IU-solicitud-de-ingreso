@@ -44,6 +44,8 @@ curl -X POST https://tu-app.vercel.app/api/register \
   -d '{"username":"operador1","password":"tu_contraseña"}'
 ```
 
+Si ya existe una cuenta admin y no conocés su contraseña, no se puede recuperarla. En una terminal local interactiva, ejecutá `node scripts/reset-admin.js`: el comando crea un nuevo admin, desactiva el anterior, convierte contraseñas antiguas a hash y revoca las sesiones locales. La contraseña nueva se solicita sin mostrarla. Luego desplegá el cambio en `data/users.json`. Si `OSCEARA_USERS` está configurada en Vercel, quitála o reemplazá su valor antes del despliegue para evitar que vuelva a habilitar la cuenta anterior.
+
 ### 2. Iniciar sesión
 ```bash
 curl -X POST https://tu-app.vercel.app/api/login \

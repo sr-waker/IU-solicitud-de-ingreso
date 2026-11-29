@@ -1,6 +1,14 @@
 {
   "operador2": {
-    "password": "osceara2026",
+    "passwordHash": "d9a43ec169889711f925fd16a3828aeae3cae32999cedcc8736eedd1dd1a9b6d1a1cd9098340cf9324bf6e2d1c5a8a8fcffe1d9180e23e75a278286183afc67e",
+    "passwordSalt": "693b7de8b0d2f4dc6867a1ea9a36ff07",
+    "role": "disabled",
     "createdAt": "2026-11-28T00:00:00.000Z"
+  },
+  "osceara": {
+    "passwordHash": "e964b24e7f2ffaad1a59a78913afea2f2d326cf7e1678bafa00037e36c4d27ff4ab77bf4ffc5b4fe1e9c54a74372dc4d306c1bcd3a641ba7c7cffe1569c2f129",
+    "passwordSalt": "23aeff01cd64a7ca181ddf6f59e251ca",
+    "role": "admin",
+    "createdAt": "2026-11-29T15:45:23.583Z"
   }
 }
