@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registrar usuario - OSCEARA</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #0F4C81;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container {
+      background: #FFFFFF;
+      padding: 32px;
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      width: 100%;
+      max-width: 400px;
+    }
+    h1 { text-align: center; color: #0F4C81; margin-bottom: 8px; }
+    .subtitle { text-align: center; color: #666; font-size: 14px; margin-bottom: 24px; }
+    .form-group { margin-bottom: 16px; }
+    label { display: block; font-size: 14px; color: #333; margin-bottom: 6px; }
+    input {
+      width: 100%; padding: 10px 14px; border: 2px solid #E2E8F0; border-radius: 4px;
+      font-size: 16px; transition: border-color 0.2s;
+    }
+    input:focus { border-color: #0F4C81; outline: none; }
+    button {
+      width: 100%; padding: 12px; background: #0F4C81; color: #fff;
+      border: none; border-radius: 4px; font-size: 16px; font-weight: bold; cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover { background: #1E56A0; }
+    .error { background: #FEE2E2; color: #B91C1C; padding: 10px 14px; border-radius: 4px; font-size: 14px; margin-bottom: 16px; display: none; }
+    .back-link { margin-top: 16px; text-align: center; font-size: 14px; color: #666; }
+    .back-link a { color: #0F4C81; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Administrador inicial</h1>
+    <p class="subtitle">Configurá la cuenta administradora inicial. Después, el administrador crea las cuentas lectoras desde la aplicación.</p>
+
+    <div class="error" id="error"></div>
+
+    <form id="register-form">
+      <div class="form-group">
+        <label for="reg-username">Usuario</label>
+        <input type="text" id="reg-username" placeholder="ej: operador1" required>
+      </div>
+      <div class="form-group">
+        <label for="reg-password">Contraseña</label>
+        <input type="password" id="reg-password" placeholder="Mínimo 8 caracteres" required minlength="8">
+      </div>
+      <button type="submit">Crear cuenta</button>
+    </form>
+
+    <div class="back-link">
+      <a href="login.html">← Volver al login</a>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const error = document.getElementById('error');
+      const username = document.getElementById('reg-username').value;
+      const password = document.getElementById('reg-password').value;
+
+      const btn = e.target.querySelector('button');
+      btn.disabled = true;
+      btn.textContent = 'Creando...';
+
+      try {
+        const resp = await fetch('/api/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password }),
+        });
+
+        const data = await resp.json();
+
+        if (data.ok) {
+          alert('Cuenta creada correctamente. ¡Ahora podés iniciar sesión!');
+          window.location.href = 'login.html';
+        } else {
+          error.textContent = data.error;
+          error.style.display = 'block';
+        }
+      } catch (err) {
+        error.textContent = 'Error de conexión. Revisa tu red.';
+        error.style.display = 'block';
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Crear cuenta';
+    });
+  </script>
+</body>
+</html>
